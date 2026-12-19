@@ -41,6 +41,87 @@
       50% { opacity: 0.45; }
     }
     .timer-warn { animation: pulseFast 0.7s infinite; color: #f87171 !important; }
+
+    /* Big Pokeball 360° Analog Joystick */
+    #joystick-base {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      border-radius: 9999px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.88) 70%, rgba(250, 204, 21, 0.25) 100%);
+      border: 3px solid rgba(255, 255, 255, 0.32);
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.48),
+        inset 0 0 24px rgba(56, 189, 248, 0.22);
+      touch-action: none;
+      cursor: grab;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    #joystick-base.active {
+      cursor: grabbing;
+      border-color: #facc15;
+      box-shadow:
+        0 12px 30px rgba(250, 204, 21, 0.32),
+        inset 0 0 28px rgba(250, 204, 21, 0.28);
+    }
+    #joystick-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 9999px;
+      border: 2px dashed rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+    }
+    .joy-dir {
+      position: absolute;
+      font-size: 13px;
+      font-weight: 900;
+      color: rgba(255, 255, 255, 0.48);
+      pointer-events: none;
+      line-height: 1;
+    }
+    .joy-dir.up    { top: 10px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.down  { bottom: 10px; left: 50%; transform: translateX(-50%); }
+    .joy-dir.left  { left: 11px; top: 50%; transform: translateY(-50%); }
+    .joy-dir.right { right: 11px; top: 50%; transform: translateY(-50%); }
+
+    #joystick-knob {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 68px;
+      height: 68px;
+      margin-left: -34px;
+      margin-top: -34px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #ef4444 0%, #dc2626 46%, #0f172a 46%, #0f172a 54%, #f8fafc 54%, #e2e8f0 100%);
+      border: 3px solid #0f172a;
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.55),
+        inset 0 4px 6px rgba(255, 255, 255, 0.42),
+        inset 0 -4px 6px rgba(0, 0, 0, 0.2);
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease-out;
+    }
+    #joystick-base.active #joystick-knob {
+      transition: none;
+    }
+    #joystick-knob::after {
+      content: '';
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #fef08a, #facc15 65%, #ca8a04);
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+    }
+    @media (max-width: 600px) {
+      #joystick-base { width: 140px; height: 140px; }
+      #joystick-knob { width: 62px; height: 62px; margin-left: -31px; margin-top: -31px; }
+    }
   </style>
 </head>
 <body>
@@ -131,14 +212,17 @@
         <button id="btn-zoom-in" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 text-lg font-extrabold text-white cursor-pointer" title="확대">+</button>
       </div>
 
-      <!-- On-screen D-Pad -->
-      <div class="glass rounded-2xl p-2 grid grid-cols-3 gap-1.5 shadow-xl">
-        <div></div>
-        <button data-dir="up" class="dpad-btn w-11 h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-amber-400 active:text-slate-950 font-bold text-lg flex items-center justify-center cursor-pointer">▲</button>
-        <div></div>
-        <button data-dir="left" class="dpad-btn w-11 h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-amber-400 active:text-slate-950 font-bold text-lg flex items-center justify-center cursor-pointer">◀</button>
-        <button data-dir="down" class="dpad-btn w-11 h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-amber-400 active:text-slate-950 font-bold text-lg flex items-center justify-center cursor-pointer">▼</button>
-        <button data-dir="right" class="dpad-btn w-11 h-11 rounded-xl bg-slate-800/90 hover:bg-slate-700 active:bg-amber-400 active:text-slate-950 font-bold text-lg flex items-center justify-center cursor-pointer">▶</button>
+      <!-- Big 360° Pokeball Analog Joystick -->
+      <div class="flex flex-col items-center gap-1">
+        <div id="joystick-base" aria-label="조이스틱 이동">
+          <div id="joystick-ring"></div>
+          <span class="joy-dir up">▲</span>
+          <span class="joy-dir down">▼</span>
+          <span class="joy-dir left">◀</span>
+          <span class="joy-dir right">▶</span>
+          <div id="joystick-knob"></div>
+        </div>
+        <div class="text-[10px] font-bold text-slate-200 bg-slate-900/70 px-2.5 py-0.5 rounded-full">🕹️ 드래그로 360° 이동</div>
       </div>
     </div>
 
@@ -468,7 +552,7 @@
       camYaw: 0,
       camDistance: 10.5,
       keys: {},
-      dpad: { up: false, down: false, left: false, right: false }
+      joy: { x: 0, y: 0, active: false }
     };
 
     function getActivePartnerInfo() {
@@ -1598,10 +1682,14 @@
       if (state.keys['KeyE']) state.camYaw -= 2.2 * dt;
 
       let fwd = 0, strafe = 0;
-      if (state.keys['KeyW'] || state.keys['ArrowUp'] || state.dpad.up) fwd += 1;
-      if (state.keys['KeyS'] || state.keys['ArrowDown'] || state.dpad.down) fwd -= 1;
-      if (state.keys['KeyA'] || state.keys['ArrowLeft'] || state.dpad.left) strafe -= 1;
-      if (state.keys['KeyD'] || state.keys['ArrowRight'] || state.dpad.right) strafe += 1;
+      if (state.keys['KeyW'] || state.keys['ArrowUp']) fwd += 1;
+      if (state.keys['KeyS'] || state.keys['ArrowDown']) fwd -= 1;
+      if (state.keys['KeyA'] || state.keys['ArrowLeft']) strafe -= 1;
+      if (state.keys['KeyD'] || state.keys['ArrowRight']) strafe += 1;
+      if (state.joy.active) {
+        strafe += state.joy.x;
+        fwd += -state.joy.y;
+      }
 
       // Check mud trap slow
       let inMud = false;
@@ -1614,9 +1702,11 @@
         showToast('🟤 끈적한 늪! 속도가 느려졌어요!', 'text-orange-300');
       }
 
-      if (fwd !== 0 || strafe !== 0) {
+      if (Math.hypot(fwd, strafe) > 0.08) {
         const len = Math.hypot(fwd, strafe);
-        fwd /= len; strafe /= len;
+        const mag = Math.min(1, len);
+        fwd = (fwd / len) * mag;
+        strafe = (strafe / len) * mag;
 
         const sinY = Math.sin(state.camYaw);
         const cosY = Math.cos(state.camYaw);
@@ -2007,13 +2097,59 @@
         e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
       });
 
-      document.querySelectorAll('.dpad-btn').forEach(btn => {
-        const dir = btn.dataset.dir;
-        const setDir = (val) => { state.dpad[dir] = val; };
-        btn.addEventListener('pointerdown', e => { e.preventDefault(); setDir(true); });
-        btn.addEventListener('pointerup', () => setDir(false));
-        btn.addEventListener('pointerleave', () => setDir(false));
-        btn.addEventListener('pointercancel', () => setDir(false));
+      // 360° Pokeball Virtual Analog Joystick Events
+      const joyBase = document.getElementById('joystick-base');
+      const joyKnob = document.getElementById('joystick-knob');
+      let joyPointerId = null;
+
+      function updateJoystickFromClient(clientX, clientY) {
+        const rect = joyBase.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+        state.joy.x = dx / maxR;
+        state.joy.y = dy / maxR;
+        state.joy.active = true;
+      }
+
+      function resetJoystick() {
+        joyPointerId = null;
+        state.joy.x = 0;
+        state.joy.y = 0;
+        state.joy.active = false;
+        joyBase.classList.remove('active');
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      }
+
+      joyBase.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        e.stopPropagation();
+        joyPointerId = e.pointerId;
+        try { joyBase.setPointerCapture(e.pointerId); } catch (err) {}
+        joyBase.classList.add('active');
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+      joyBase.addEventListener('pointermove', e => {
+        if (joyPointerId !== e.pointerId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        updateJoystickFromClient(e.clientX, e.clientY);
+      });
+      joyBase.addEventListener('pointerup', e => {
+        if (joyPointerId !== e.pointerId) return;
+        resetJoystick();
+      });
+      joyBase.addEventListener('pointercancel', e => {
+        if (joyPointerId !== e.pointerId) return;
+        resetJoystick();
       });
     }
 
